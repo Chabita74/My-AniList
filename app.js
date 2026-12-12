@@ -461,7 +461,7 @@ function restoreSnapshot(label){
   else {data=restored.data||[];monthlyActivity=restored.monthlyActivity||{};}
   save();lastSnapshot=null;showUndo("Deshecho: "+label,false);navigate(currentView);
 }
-function showUndo(label,canUndo=true){lastActionLabel=label;const bar=$("#undoBar");if(!bar)return;$("#undoText").textContent=label;bar.hidden=false;$("#undoBtn").disabled=!canUndo;clearTimeout(window.__undoTimer);window.__undoTimer=setTimeout(()=>{bar.hidden=true;},6000);}
+function showUndo(label,canUndo=true){lastActionLabel=label;const bar=$("#undoBar");if(!bar)return;$("#undoText").textContent=label;bar.hidden=false;$("#undoBtn").disabled=!canUndo;$("#undoBtn").style.display=canUndo?"":"none";clearTimeout(window.__undoTimer);window.__undoTimer=setTimeout(()=>{bar.hidden=true;},6000);}
 function deleteItem(id){const x=data.find(a=>a.id===id);if(!x)return;lastSnapshot=snapshot();data=data.filter(a=>a.id!==id);save();showUndo(`Eliminado: ${x.name}`);navigate(currentView);}
 function quickAddEpisode(id){
   const x=data.find(a=>a.id===id);if(!x)return;
@@ -696,9 +696,9 @@ function openImportPreview(parsed){
 $("#confirmImportBtn").onclick=()=>{if(!window.__pendingImport)return;lastSnapshot=snapshot();data=window.__pendingImport;window.__pendingImport=null;save();$("#importPreviewModal").close();showUndo("Lista importada",true);navigate(currentView);};
 $("#cancelImportBtn").onclick=()=>$("#importPreviewModal").close();
 $("#cancelImportBtn2").onclick=()=>$("#importPreviewModal").close();
-$("#importBtn").onclick=()=>$("#fileInput").click();
+
 $("#fileInput").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{openImportPreview(JSON.parse(r.result));}catch{alert("El archivo no parece ser una lista JSON válida.");}};r.readAsText(f);e.target.value="";};
-$("#exportBtn").onclick=exportData;
+
 
 $("#undoBtn").onclick=()=>restoreSnapshot(lastActionLabel);
 $("#globalSearch").oninput=e=>{const q=e.target.value.trim().toLowerCase();if(!q){$("#globalResults").hidden=true;return;}const found=data.filter(x=>`${x.name} ${genreList(x).join(" ")} ${x.status}`.toLowerCase().includes(q));$("#globalResults").innerHTML=found.slice(0,8).map(x=>`<button class="global-result" data-id="${x.id}">${esc(x.name)}<small>${esc(x.status)}</small></button>`).join('');$("#globalResults").hidden=!found.length;};

@@ -57,19 +57,14 @@ async function exportData(){
   }catch(e){console.error(e);}
   if(!where){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([json],{type:"application/json"}));a.download=folder+".json";a.click();URL.revokeObjectURL(a.href);where="Descargas (sin carpeta elegida)";}
   localStorage.setItem("mi_anime_last_backup",String(Date.now()));
-  $("#backupBar").hidden=true; showUndo("Copia guardada en: "+where,false);
+  showUndo("Copia guardada en: "+where,false);
 }
-$("#exportBtn").onclick=exportData;
-$("#backupBarBtn").onclick=exportData;
-$("#backupBarLater").onclick=()=>{$("#backupBar").hidden=true;};
-setTimeout(()=>{
-  const last=Number(localStorage.getItem("mi_anime_last_backup"))||0, days=Math.floor((Date.now()-last)/864e5);
-  if(!last||days>=7){$("#backupText").textContent=last?`Hace ${days} días que no exportás una copia.`:"Todavía no hiciste una copia de seguridad.";$("#backupBar").hidden=false;}
-},4000);
 
 /* Panel de Configuración */
 function cloudPanelHtml(){
   const last=Number(localStorage.getItem("mi_anime_last_backup"))||0;
+  const days=Math.floor((Date.now()-last)/864e5);
+  const warn=(!last||days>=7)?`<p class="backup-warn">⚠ ${last?`Hace ${days} días que no exportás una copia.`:"Todavía no hiciste una copia de seguridad."}</p>`:"";
   return `<div class="panel" style="margin-top:16px"><div class="panel-title">☁ Sincronización y copias</div>
   <p class="muted">${syncOn()?"Conectada: los cambios se suben solos y se traen cada 30 segundos.":"Conectá una nube privada para ver y editar tu lista en la PC y en el celular."}</p>
   <div class="config-grid"><div class="config-card"><b style="font-size:1.05rem">Nube (GitHub Gist)</b>
@@ -78,8 +73,8 @@ function cloudPanelHtml(){
     <div class="form-actions" style="flex-wrap:wrap"><button class="primary" id="syncCreate">Crear nube y subir mi lista</button><button class="ghost" id="syncPull">Traer lista de la nube</button><button class="ghost" id="syncOff">Desconectar</button></div>
     <p class="muted" id="syncMsg"></p></div>
   <div class="config-card"><b style="font-size:1.05rem">Copias de seguridad</b>
-    <p class="muted">Última copia: ${last?new Date(last).toLocaleString("es-AR"):"nunca"}<br>Carpeta: <span id="bkName">${esc(localStorage.getItem("mi_anime_backup_dir_name")||"no elegida (se descarga el archivo)")}</span></p>
-    <div class="form-actions" style="flex-wrap:wrap"><button class="ghost" id="pickBackupDir">Elegir carpeta</button><button class="primary" id="backupNow">Exportar ahora</button></div></div></div></div>`;
+    ${warn}<p class="muted">Última copia: ${last?new Date(last).toLocaleString("es-AR"):"nunca"}<br>Carpeta: <span id="bkName">${esc(localStorage.getItem("mi_anime_backup_dir_name")||"no elegida (se descarga el archivo)")}</span></p>
+    <div class="form-actions" style="flex-wrap:wrap"><button class="ghost" id="pickBackupDir">Elegir carpeta</button><button class="primary" id="backupNow">Exportar copia</button><button class="ghost" id="importNow">Importar lista</button></div></div></div></div>`;
 }
 function bindCloudPanel(){
   const msg=t=>{const el=$("#syncMsg");if(el)el.textContent=t;};
@@ -107,6 +102,7 @@ function bindCloudPanel(){
     try{const d=await showDirectoryPicker({mode:"readwrite"});await idbSet("backupDir",d);localStorage.setItem("mi_anime_backup_dir_name",d.name);$("#bkName").textContent=d.name;}catch(e){}
   };
   $("#backupNow").onclick=exportData;
+  $("#importNow").onclick=()=>$("#fileInput").click();
 }
 
 /* App instalable */

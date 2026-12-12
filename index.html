@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Mi Anime & Manga List</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="manifest" href="manifest.webmanifest">
@@ -56,8 +56,6 @@
         <div class="global-search-wrap"><input id="globalSearch" placeholder="Buscar en toda la colección…" autocomplete="off"><div id="globalResults" class="global-results" hidden></div></div>
         <div class="top-actions">
           <span id="syncStatus" class="sync-status"></span>
-          <button class="ghost" id="importBtn">Importar</button>
-          <button class="ghost" id="exportBtn">Exportar</button>
           <button class="primary" id="addBtn">+ Añadir</button>
           <input type="file" id="fileInput" accept=".json" hidden>
         </div>
@@ -149,9 +147,16 @@
     <div class="form-actions"><button type="button" class="ghost" id="cancelImportBtn2">Cancelar</button><button type="button" class="primary" id="confirmImportBtn">Importar lista</button></div>
   </dialog>
 
-  <div id="backupBar" class="undo-bar" hidden><span id="backupText"></span><button id="backupBarBtn" class="ghost">Exportar ahora</button><button id="backupBarLater" class="ghost">Luego</button></div>
+  <nav id="tabbar" class="tabbar">
+    <button data-view="inicio"><span>⌂</span>Inicio</button>
+    <button data-view="viendo"><span>▶</span>Viendo</button>
+    <button data-view="todos"><span>▦</span>Todos</button>
+    <button id="tabMore"><span>☰</span>Más</button>
+  </nav>
+  <button id="fabAdd" class="fab" aria-label="Añadir">+</button>
 
   <script src="app.js"></script>
   <script src="sync.js"></script>
+  <script src="mobile.js"></script>
 </body>
 </html>
