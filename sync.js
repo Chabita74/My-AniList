@@ -46,7 +46,7 @@ async function idbGet(k){const d=await idbOpen();return new Promise(ok=>{const q
 async function idbSet(k,v){const d=await idbOpen();return new Promise(ok=>{const t=d.transaction("h","readwrite");t.objectStore("h").put(v,k);t.oncomplete=()=>ok();});}
 function stamp(){const d=new Date(),p=n=>String(n).padStart(2,"0");return `${p(d.getDate())}-${p(d.getMonth()+1)}-${d.getFullYear()} ${p(d.getHours())}-${p(d.getMinutes())}`;}
 async function exportData(){
-  const json=JSON.stringify(data,null,2), folder="Copia de Lista "+stamp(); let where="";
+  const json=JSON.stringify({version:2,data,monthlyActivity},null,2), folder="Copia de Lista "+stamp(); let where="";
   try{
     const dir=window.showDirectoryPicker?await idbGet("backupDir"):null;
     if(dir&&await dir.requestPermission({mode:"readwrite"})==="granted"){
@@ -74,7 +74,15 @@ function cloudPanelHtml(){
     <p class="muted" id="syncMsg"></p></div>
   <div class="config-card"><b style="font-size:1.05rem">Copias de seguridad</b>
     ${warn}<p class="muted">Última copia: ${last?new Date(last).toLocaleString("es-AR"):"nunca"}<br>Carpeta: <span id="bkName">${esc(localStorage.getItem("mi_anime_backup_dir_name")||"no elegida (se descarga el archivo)")}</span></p>
-    <div class="form-actions" style="flex-wrap:wrap"><button class="ghost" id="pickBackupDir">Elegir carpeta</button><button class="primary" id="backupNow">Exportar copia</button><button class="ghost" id="importNow">Importar lista</button></div></div></div></div>`;
+    <div class="form-actions" style="flex-wrap:wrap"><button class="ghost" id="pickBackupDir">Elegir carpeta</button><button class="primary" id="backupNow">Exportar copia</button><button class="ghost" id="importNow">Importar lista</button></div></div>${activityCard()}</div></div>`;
+}
+function activityCard(){
+  const [y0,m0]=ACTIVITY_START.split("-").map(Number), now=new Date(), keys=[]; let y=y0,m=m0;
+  while(y<now.getFullYear()||(y===now.getFullYear()&&m<=now.getMonth()+1)){keys.push(`${y}-${String(m).padStart(2,"0")}`);m++;if(m>12){m=1;y++;}}
+  return `<div class="config-card"><b style="font-size:1.05rem">Capítulos vistos por mes</b>
+    <p class="muted">Si el registro se perdió, cargalo a mano acá.</p>
+    ${keys.map(k=>`<label>${k}<input type="number" min="0" class="actInput" data-month="${k}" value="${Number(monthlyActivity[k])||0}"></label>`).join("")}
+    <button class="primary" id="actSave">Guardar registro</button></div>`;
 }
 function bindCloudPanel(){
   const msg=t=>{const el=$("#syncMsg");if(el)el.textContent=t;};
@@ -101,6 +109,7 @@ function bindCloudPanel(){
     if(!window.showDirectoryPicker){alert("Este navegador no permite elegir carpetas. Usá Chrome o Edge en la PC.");return;}
     try{const d=await showDirectoryPicker({mode:"readwrite"});await idbSet("backupDir",d);localStorage.setItem("mi_anime_backup_dir_name",d.name);$("#bkName").textContent=d.name;}catch(e){}
   };
+  $("#actSave").onclick=()=>{document.querySelectorAll(".actInput").forEach(i=>{monthlyActivity[i.dataset.month]=Math.max(0,Math.floor(Number(i.value)||0));});save();showUndo("Registro mensual guardado",false);};
   $("#backupNow").onclick=exportData;
   $("#importNow").onclick=()=>$("#fileInput").click();
 }

@@ -686,14 +686,14 @@ $("#addBtn").onclick=openAdd;$("#closeModal").onclick=()=>$("#modal").close();$(
 
 function exportData(){const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`mi-anime-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(a.href);}
 function openImportPreview(parsed){
-  const valid=Array.isArray(parsed)?parsed.map(normalizeItem):null;
+  const arr=Array.isArray(parsed)?parsed:parsed?.data; const valid=Array.isArray(arr)?arr.map(normalizeItem):null; window.__pendingActivity=Array.isArray(parsed)?null:(parsed?.monthlyActivity||null);
   if(!valid){alert("El archivo no parece ser una lista JSON válida.");return;}
   window.__pendingImport=valid;
   $("#importSummary").textContent=`Se encontraron ${valid.length} registros. La importación reemplazará la lista actual.`;
   $("#importPreviewList").innerHTML=valid.slice(0,12).map(x=>`<div class="import-preview-row"><span>${esc(x.name||"Sin nombre")}</span><small>${esc(x.status||"Sin estado")}</small></div>`).join('')+(valid.length>12?`<div class="muted">… y ${valid.length-12} más</div>`:'');
   $("#importPreviewModal").showModal();
 }
-$("#confirmImportBtn").onclick=()=>{if(!window.__pendingImport)return;lastSnapshot=snapshot();data=window.__pendingImport;window.__pendingImport=null;save();$("#importPreviewModal").close();showUndo("Lista importada",true);navigate(currentView);};
+$("#confirmImportBtn").onclick=()=>{if(!window.__pendingImport)return;lastSnapshot=snapshot();data=window.__pendingImport;window.__pendingImport=null;if(window.__pendingActivity){monthlyActivity=window.__pendingActivity;window.__pendingActivity=null;}save();$("#importPreviewModal").close();showUndo("Lista importada",true);navigate(currentView);};
 $("#cancelImportBtn").onclick=()=>$("#importPreviewModal").close();
 $("#cancelImportBtn2").onclick=()=>$("#importPreviewModal").close();
 
