@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Mi Anime & Manga List</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0c182b">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+<body>
+  <!-- Botón estilo redes sociales (3 rayitas) para abrir barra lateral -->
+  <button id="menuToggleBtn" class="menu-toggle-btn" aria-label="Abrir menú" title="Abrir menú de navegación">
+    <span></span><span></span><span></span>
+  </button>
+
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">✦</div>
+        <div>
+          <div class="brand-title">Mi Anime List</div>
+          <div class="brand-sub">Mi colección personal</div>
+        </div>
+      </div>
+
+      <nav id="nav">
+        <button class="nav-btn active" data-view="inicio">⌂ <span>Inicio</span></button>
+        <button class="nav-btn" data-view="todos">▦ <span>Todos</span></button>
+        <button class="nav-btn" data-view="completados" data-drop-status="Completado">✓ <span>Completados</span></button>
+        <button class="nav-btn" data-view="dropeados" data-drop-status="Dropeado">× <span>Dropeados</span></button>
+        <button class="nav-btn" data-view="viendo" data-drop-status="Viendo">▶ <span>Viendo</span></button>
+        <button class="nav-btn" data-view="desglose">▤ <span>Desglose de capítulos</span></button>
+        <button class="nav-btn" data-view="pausados" data-drop-status="Pausado">Ⅱ <span>Pausados</span></button>
+        <button class="nav-btn" data-view="pendientes" data-drop-status="Pendiente">◷ <span>Pendientes</span></button>
+      </nav>
+
+      <div class="side-divider"></div>
+      <div class="side-label">Géneros</div>
+      <div id="genreNav" class="genre-nav"></div>
+
+      <div class="side-bottom">
+        <button class="nav-btn" data-view="configuracion">⚙ <span>Configuración</span></button>
+        
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">ANIME · MANGA · NOVELAS</div>
+          <h1 id="pageTitle">Mi colección</h1>
+        </div>
+        <div class="global-search-wrap"><input id="globalSearch" placeholder="Buscar en toda la colección…" autocomplete="off"><div id="globalResults" class="global-results" hidden></div></div>
+        <div class="top-actions">
+          <span id="syncStatus" class="sync-status"></span>
+          <button class="ghost" id="importBtn">Importar</button>
+          <button class="ghost" id="exportBtn">Exportar</button>
+          <button class="primary" id="addBtn">+ Añadir</button>
+          <input type="file" id="fileInput" accept=".json" hidden>
+        </div>
+      </header>
+
+      <section id="content"></section>
+    </main>
+  </div>
+
+  <!-- Modal de Formulario de Registro -->
+  <dialog id="modal">
+    <form method="dialog" id="entryForm">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">REGISTRO</div>
+          <h2 id="modalTitle">Añadir anime</h2>
+        </div>
+        <button type="button" class="close" id="closeModal">×</button>
+      </div>
+
+      <input type="hidden" id="entryId">
+      <input type="hidden" id="anilistId">
+      <div class="form-grid">
+        <label class="wide">Buscar anime automáticamente
+          <div class="search-line">
+            <input id="name" required autocomplete="off" list="animeTitles" placeholder="Escribí un título: A, Naruto, Frieren..."><datalist id="animeTitles"></datalist>
+            <button type="button" class="ghost" id="apiSearchBtn">Buscar</button>
+          </div>
+          <div id="apiResults" class="api-results"></div>
+          <small class="help">Podés escribir incluso una sola letra. Elegís el anime y la app completa sus datos automáticamente.</small>
+        </label>
+        <label>Tipo
+          <select id="type">
+            <option>Anime</option>
+            <option>Manga</option>
+            <option>Novela ligera</option>
+          </select>
+        </label>
+        <label>Estado
+          <select id="status">
+            <option value="Completado">Completado</option>
+            <option value="Viendo">Viendo</option>
+            <option value="Pausado">Pausado</option>
+            <option value="Dropeado">Dropeado</option>
+            <option value="Pendiente">Pendiente</option>
+          </select>
+        </label>
+        <div class="wide chips-wrap"><span>Géneros (podés elegir varios)</span><div id="genreChecks" class="chips"></div></div>
+        <label>Capítulos / Tomos
+          <input id="chapters" type="number" min="0" placeholder="12">
+        </label>
+        <label>Nota final
+          <input id="score" type="number" min="0" max="10" step="0.1" placeholder="8.5">
+        </label>
+        <label>Veces revisionado
+          <input id="rewatches" type="number" min="0" placeholder="0">
+        </label>
+        <label>Capítulos vistos
+          <input id="watched" type="number" min="0" placeholder="12">
+        </label>
+        <label>Fecha de inicio<input id="started" type="date"></label>
+        <label>Fecha de fin<input id="finished" type="date"></label>
+        <label class="wide">Imagen / portada (URL opcional)
+          <input id="image" placeholder="https://...">
+        </label>
+        <label class="wide">Sinopsis
+          <textarea id="synopsis" rows="3" placeholder="Se completa automáticamente al elegir una obra."></textarea>
+        </label>
+        <label class="wide">Observación personal
+          <textarea id="notes" rows="3" placeholder="Qué te dejó, por qué lo pausaste, motivo de drop, etc."></textarea>
+        </label>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="ghost" id="cancelModal">Cancelar</button>
+        <button type="submit" class="primary">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="detailModal"></dialog>
+  <!-- Modal de Desglose de Capítulos -->
+  <dialog id="breakdownModal" class="breakdown-dialog"></dialog>
+
+  <div id="undoBar" class="undo-bar" hidden><span id="undoText"></span><button id="undoBtn" class="ghost">Deshacer</button></div>
+
+  <dialog id="importPreviewModal">
+    <div class="modal-head"><div><div class="eyebrow">IMPORTACIÓN SEGURA</div><h2>Vista previa</h2></div><button type="button" class="close" id="cancelImportBtn">×</button></div>
+    <p id="importSummary" class="muted"></p><div id="importPreviewList" class="import-preview-list"></div>
+    <div class="form-actions"><button type="button" class="ghost" id="cancelImportBtn2">Cancelar</button><button type="button" class="primary" id="confirmImportBtn">Importar lista</button></div>
+  </dialog>
+
+  <div id="backupBar" class="undo-bar" hidden><span id="backupText"></span><button id="backupBarBtn" class="ghost">Exportar ahora</button><button id="backupBarLater" class="ghost">Luego</button></div>
+
+  <script src="app.js"></script>
+  <script src="sync.js"></script>
+</body>
+</html>
